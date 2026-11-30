@@ -232,6 +232,14 @@ PluginWrapper::OutputExtraList PluginWrapper::getOutputExtraDescriptors(size_t o
             d.maxValue = outputExtraDescriptor->maxValue;
             d.isQuantized = outputExtraDescriptor->isQuantized;
             d.quantizeStep = outputExtraDescriptor->quantizeStep;
+            if(isVersionSupported(0, 0, 9) && d.isQuantized && outputExtraDescriptor->binNames != nullptr)
+            {
+                for(auto j = 0u; j < outputExtraDescriptor->binCount; ++j)
+                {
+                    auto const* valueName = outputExtraDescriptor->binNames[j];
+                    d.valueNames.push_back(valueName != nullptr ? valueName : "");
+                }
+            }
             list.push_back(std::move(d));
             mDescriptor->releaseInputDescriptor(outputExtraDescriptor);
         }

@@ -3,7 +3,7 @@
 
 The Ircam Vamp Extension (IVE) provides an interface for 
 - receiving features before analysis, 
-- defining additional features on output,
+- defining additional features on output (with the names of their quantized values, e.g. the instrument of a General MIDI program),
 - defining several voices for an output (e.g. the pitches of a polyphonic analysis), whose number is controlled by the host,
 - defining alias parameters that define and represent other parameters without being saved (e.g. a window size in samples that is an alias of a window duration in milliseconds),
 - receiving the window applied by the host before the FFT for the plugins that expect frequency-domain input (e.g. to normalize the amplitudes of a spectrum).

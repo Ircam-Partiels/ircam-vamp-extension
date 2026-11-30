@@ -36,6 +36,11 @@ public:
         float maxValue{0.0f};
         bool isQuantized{false};
         float quantizeStep{0.0f};
+        //! @brief The names of the quantized values (since 0.0.9)
+        //! @details The name at index i is the name of the value minValue + i * quantizeStep (e.g. the name of the
+        //! instrument of a General MIDI program). The values without name (out of the list) are displayed as numbers.
+        //! The names are only used if the values are quantized.
+        std::vector<std::string> valueNames;
 
         bool operator==(OutputExtraDescriptor const& rhs) const noexcept
         {
@@ -47,7 +52,8 @@ public:
                    (!hasKnownExtents || std::abs(minValue - rhs.minValue) < std::numeric_limits<float>::epsilon()) &&
                    (!hasKnownExtents || std::abs(maxValue - rhs.maxValue) < std::numeric_limits<float>::epsilon()) &&
                    isQuantized == rhs.isQuantized &&
-                   (!isQuantized || std::abs(quantizeStep - rhs.quantizeStep) < std::numeric_limits<float>::epsilon());
+                   (!isQuantized || std::abs(quantizeStep - rhs.quantizeStep) < std::numeric_limits<float>::epsilon()) &&
+                   (!isQuantized || valueNames == rhs.valueNames);
         }
 
         bool operator!=(OutputExtraDescriptor const& rhs) const noexcept

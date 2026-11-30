@@ -106,8 +106,29 @@ VampOutputExtraDescriptor* PluginAdapter::create(PluginExtension::OutputExtraDes
     descriptor->description = strdup(pluginOutputExtraDescriptor.description.c_str());
     descriptor->unit = strdup(pluginOutputExtraDescriptor.unit.c_str());
     descriptor->hasFixedBinCount = true;
-    descriptor->binCount = 1;
-    descriptor->binNames = NULL;
+    // The bin names are the names of the quantized values (see VampOutputExtraDescriptor)
+    auto const& valueNames = pluginOutputExtraDescriptor.valueNames;
+    if(pluginOutputExtraDescriptor.isQuantized && !valueNames.empty())
+    {
+        descriptor->binCount = static_cast<unsigned int>(valueNames.size());
+        descriptor->binNames = static_cast<char const**>(std::malloc(valueNames.size() * sizeof(char const*)));
+        if(descriptor->binNames != nullptr)
+        {
+            for(size_t i = 0; i < valueNames.size(); ++i)
+            {
+                descriptor->binNames[i] = strdup(valueNames.at(i).c_str());
+            }
+        }
+        else
+        {
+            descriptor->binCount = 1;
+        }
+    }
+    else
+    {
+        descriptor->binCount = 1;
+        descriptor->binNames = NULL;
+    }
     descriptor->hasKnownExtents = static_cast<int>(pluginOutputExtraDescriptor.hasKnownExtents);
     descriptor->minValue = pluginOutputExtraDescriptor.minValue;
     descriptor->maxValue = pluginOutputExtraDescriptor.maxValue;

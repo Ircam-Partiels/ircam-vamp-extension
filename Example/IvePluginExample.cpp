@@ -192,6 +192,19 @@ IvePluginExample::RandomPoint::OutputExtraList IvePluginExample::RandomPoint::ge
         d.isQuantized = true;
         d.quantizeStep = 1.0f;
         list.push_back(std::move(d));
+
+        OutputExtraDescriptor parity;
+        parity.identifier = "parity";
+        parity.name = "Parity";
+        parity.description = "The parity of the value (with value names)";
+        parity.unit = "";
+        parity.hasKnownExtents = true;
+        parity.minValue = 0.0f;
+        parity.maxValue = 1.0f;
+        parity.isQuantized = true;
+        parity.quantizeStep = 1.0f;
+        parity.valueNames = {"Even", "Odd"};
+        list.push_back(std::move(parity));
     }
     return list;
 }
@@ -207,6 +220,7 @@ Vamp::Plugin::FeatureSet IvePluginExample::RandomPoint::process(const float* con
     auto& values = set[0][0].values;
     values.push_back(static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
     values.push_back(std::round(static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX) * 100.0f));
+    values.push_back(static_cast<float>(static_cast<int>(values.back()) % 2));
     return set;
 }
 

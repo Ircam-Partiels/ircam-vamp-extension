@@ -5,7 +5,7 @@
 // project used by CMake.
 #define IVE_VERSION_MAJOR 0
 #define IVE_VERSION_MINOR 0
-#define IVE_VERSION_PATCH 8
+#define IVE_VERSION_PATCH 9
 
 // clang-format off
 #ifdef __cplusplus
@@ -43,6 +43,10 @@ IVE_EXTERN_CPP_BEGIN
 #include <vamp/vamp.h>
 
 typedef VampOutputDescriptor VampInputDescriptor;
+// The descriptor of an extra value of the features of an output. Since 0.0.9, the bin names define the names of the
+// quantized values of the extra value (e.g. the instrument of a General MIDI program): the name at index i is the name of
+// the value minValue + i * quantizeStep, the bin count is the number of names and the bin names are NULL if the values
+// have no names (the bin count is then 1). The other fields that are specific to the outputs are not used.
 typedef VampOutputDescriptor VampOutputExtraDescriptor;
 
 typedef struct _IvePluginDescriptor
@@ -108,6 +112,10 @@ typedef struct _IvePluginDescriptor
     // host sets the window after the initialisation of the plugin and before the first call to process(), and sets it
     // again if the window changes. If the host doesn't set the window, the plugin must assume a default window.
     void (*setFrequencyDomainWindow)(VampPluginHandle handle, unsigned int size, float const* window);
+
+    // 0.0.9
+    // No function is added: the bin names of the extra descriptors define the names of their quantized values (see
+    // VampOutputExtraDescriptor), the host must ignore them for the previous versions.
 } IvePluginDescriptor;
 
 IVE_EXTERN IvePluginDescriptor const* iveGetPluginDescriptor(unsigned int hostApiVersion, unsigned int index);
