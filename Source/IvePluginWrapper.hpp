@@ -12,9 +12,15 @@
 
 #include "ive.h"
 
+#ifdef IVE_IN_PLUGIN
+#error The plugin and the host headers of the Ircam Vamp Extension cannot be included in the same source file.
+#endif
+#define IVE_IN_HOST 1
+
+// The classes of the hosts are in a dedicated namespace (see ive.h)
 // clang-format off
-#define IVE_FILE_BEGIN namespace Ive {
-#define IVE_FILE_END }
+#define IVE_FILE_BEGIN namespace Ive { inline namespace IVE_HOST_NAMESPACE {
+#define IVE_FILE_END } }
 // clang-format on
 
 IVE_FILE_BEGIN

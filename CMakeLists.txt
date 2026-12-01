@@ -121,6 +121,31 @@ endif()
 
 # Helper Section
 if(IVE_BUILD_VAMP_PLUGIN_LIBRARY OR IVE_BUILD_PLUGIN_LIBRARY)
+  # Only exports the entry points of a plugin (the other symbols are local to
+  # the plugin). Otherwise, the weak symbols of the plugin (such as the inline
+  # functions and the template instantiations of the structures of the SDKs)
+  # can be bound to the definitions of the host or of another plugin at runtime,
+  # which breaks the plugin if the definitions differ (for example if they are
+  # compiled with another version of the SDKs). On Windows, the entry points are
+  # exported explicitly and the symbols of a DLL are never shared.
+  function(ive_set_plugin_exported_symbols target)
+    if(APPLE)
+      list(TRANSFORM ARGN PREPEND "_" OUTPUT_VARIABLE symbols)
+      list(JOIN symbols "\n" content)
+      set(file "${CMAKE_CURRENT_BINARY_DIR}/${target}_exported_symbols.txt")
+      file(CONFIGURE OUTPUT "${file}" CONTENT "${content}\n" @ONLY)
+      target_link_options(${target} PRIVATE "LINKER:-exported_symbols_list,${file}")
+    elseif(UNIX)
+      list(JOIN ARGN "; " content)
+      set(file "${CMAKE_CURRENT_BINARY_DIR}/${target}_version_script.map")
+      file(CONFIGURE OUTPUT "${file}" CONTENT "{\n  global: ${content};\n  local: *;\n};\n" @ONLY)
+      target_link_options(${target} PRIVATE "LINKER:--version-script=${file}")
+    endif()
+    if(APPLE OR UNIX)
+      set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${file}")
+    endif()
+  endfunction(ive_set_plugin_exported_symbols)
+
   function(vamp_prepare_plugin_target target)
     set_target_properties(${target} PROPERTIES CXX_STANDARD 20)
     set_target_properties(${target} PROPERTIES PREFIX "")
@@ -135,6 +160,7 @@ if(IVE_BUILD_VAMP_PLUGIN_LIBRARY OR IVE_BUILD_PLUGIN_LIBRARY)
     elseif(UNIX AND NOT APPLE)
       set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     endif()
+    ive_set_plugin_exported_symbols(${target} vampGetPluginDescriptor)
   endfunction(vamp_prepare_plugin_target)
 endif()
 
@@ -153,6 +179,7 @@ if(IVE_BUILD_PLUGIN_LIBRARY)
     elseif(UNIX AND NOT APPLE)
       set_target_properties(${target} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     endif()
+    ive_set_plugin_exported_symbols(${target} vampGetPluginDescriptor iveGetPluginDescriptor)
   endfunction(ive_prepare_plugin_target)
 endif()
 

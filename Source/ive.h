@@ -7,6 +7,19 @@
 #define IVE_VERSION_MINOR 0
 #define IVE_VERSION_PATCH 9
 
+// The C++ classes of the extension are compiled in an inline namespace of the Ive namespace that differs for the
+// plugins and the hosts, and that also depends on the version of the extension for the plugins (e.g.
+// Ive::IvePlugin_0_0_9::PluginExtension). The names in the code are unchanged (e.g. Ive::PluginExtension) but the
+// symbols of the plugins and of the host never match, as the classes of the Vamp SDK (_VampPlugin and _VampHost
+// namespaces). Otherwise, the weak symbols of the inline functions of the classes (e.g. the destructor of a structure)
+// can be bound at runtime to the definitions of the host or of another plugin compiled with another version, whose
+// layout can differ. Hence, the layout of the C++ classes can change from one version to another (the C interface
+// below must remain backward compatible).
+#define IVE_PLUGIN_NAMESPACE_IMPL(major, minor, patch) IvePlugin_##major##_##minor##_##patch
+#define IVE_PLUGIN_NAMESPACE_EXPAND(major, minor, patch) IVE_PLUGIN_NAMESPACE_IMPL(major, minor, patch)
+#define IVE_PLUGIN_NAMESPACE IVE_PLUGIN_NAMESPACE_EXPAND(IVE_VERSION_MAJOR, IVE_VERSION_MINOR, IVE_VERSION_PATCH)
+#define IVE_HOST_NAMESPACE IveHost
+
 // clang-format off
 #ifdef __cplusplus
 #define IVE_EXTERN_CPP_BEGIN extern "C" {
